@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>NextHole</title>
+<meta name="claude:search" content="App de golf para el móvil, en español. Sirve para anotar la tarjeta hoyo a hoyo con golpes, putts, calle y penalidades, calcular Stableford, abrir el enlace de la tarjeta de NextCaddy, medir distancias al green por GPS y ver estadísticas de juego y metros por palo. Diseño verde oscuro y blanco con un green dibujado. Golf scorecard, rangefinder and stats tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b4a34">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1712);--ink:light-dark(#10201a,#eef5f0);--mut:light-dark(#4c5f56,#a3b8ad);--line:light-dark(#cfdad4,#2c4238);--soft:light-dark(#edf4ef,#16271f);--deep:#0b4a34;--flag:#ffd43b;--act:light-dark(#0b4a34,#7fd6a8);--on:light-dark(#fff,#0c1712);--bad:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 12px}h1{font-size:32px}h2{font-size:22px;margin-top:28px}h3{font-size:17px}
+p{margin:0 0 12px;max-width:65ch}.mut{color:var(--mut);font-size:14px}
+button,.btn{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.pri{background:var(--act);color:var(--on);border-color:transparent}.del{color:var(--bad)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+input,select{font-family:inherit;font-size:16px;min-height:46px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:block;margin-bottom:14px;font-weight:600}label input,label select{margin-top:4px;font-weight:400}
+main{max-width:720px;margin:auto;padding:20px 16px 110px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:170px;border:0;background:none;font-size:14px;padding:8px 2px;color:var(--mut)}nav button[aria-current=page]{color:var(--on);background:var(--act)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.row>*{flex:1 1 130px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;z-index:9}#toast:empty{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{background:var(--deep);color:#fff;margin:-20px calc(50% - 50vw) 18px;padding:14px max(16px,calc(50vw - 344px)) 8px}
+.hero .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.hero button{background:#ffffff1f;color:#fff;border:0;min-width:52px;font-size:22px}
+.hero h1{margin:0;text-align:center;font-size:28px}.hero .sub{text-align:center;font-size:15px;opacity:.9}
+.hero svg{display:block;width:100%;max-width:440px;margin:auto;height:auto}
+.hero .gps{text-align:center;font-size:14px;margin:0 auto 8px}
+.step{display:grid;grid-template-columns:1fr 56px 64px 56px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.step b{font-size:26px;text-align:center;font-variant-numeric:tabular-nums}.step button{font-size:24px;padding:0;min-height:52px}
+.seg{display:flex;gap:6px;margin:4px 0 14px}.seg button{flex:1;padding:8px 4px;font-size:15px}.seg button[aria-pressed=true]{background:var(--act);color:var(--on)}
+.pts{display:flex;justify-content:space-between;background:var(--flag);color:#10201a;border-radius:10px;padding:10px 14px;margin:14px 0;font-weight:700}
+.scroll{overflow-x:auto;margin-bottom:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.card td,.card th{padding:6px 5px;text-align:center;border:1px solid var(--line);font-size:14px;min-width:28px}.card th:first-child{text-align:left;min-width:62px}.card button{min-height:32px;min-width:28px;padding:0;border:0;background:none;font-size:14px;text-decoration:underline}
+.edit th{font-size:14px;text-align:left}.edit td{padding:3px}.edit td:first-child{font-weight:700;width:32px}.edit input{padding:8px 6px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px 16px;margin:16px 0}.kpi b{display:block;font-size:34px;line-height:1.05}
+.bar{display:grid;grid-template-columns:104px 1fr 70px;gap:10px;align-items:center;margin:8px 0;font-size:15px}.bar i{display:block;height:18px;border-radius:3px;background:var(--act)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+</style></head><body>
+<main id="app"></main><div id="toast" role="status"></div>
+<nav id="nav"></nav>
+<script>
+{
+const KEY='golf-v1',$=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const CLUBS=['Driver','Madera 3','Híbrido','H4','H5','H6','H7','H8','H9','PW','GW','SW','LW'];
+const int=(v,a,b)=>{if(v===''||v==null)return null;v=Math.round(+v);return Number.isFinite(v)&&v>=a&&v<=b?v:null};
+const pt=p=>p&&Number.isFinite(+p.lat)&&Number.isFinite(+p.lon)&&p.lat!=null&&p.lon!=null?{lat:+p.lat,lon:+p.lon}:null;
+const str=(v,n=80)=>String(v??'').slice(0,n);
+const cleanH=h=>({par:int(h?.par,3,6)||4,si:int(h?.si,1,18),len:int(h?.len,30,700),u:!!h?.u,f:pt(h?.f),c:pt(h?.c),b:pt(h?.b)});
+const blankS=()=>({g:null,p:null,fw:null,pen:0,m:null,shots:[]});
+const cleanS=s=>({g:s?.g==='X'?'X':int(s?.g,1,25),p:int(s?.p,0,12),fw:['L','C','R'].includes(s?.fw)?s.fw:null,pen:int(s?.pen,0,12)||0,m:s?.m==='X'?'X':int(s?.m,1,25),shots:(Array.isArray(s?.shots)?s.shots:[]).map(x=>({club:str(x.club,20),...pt(x)})).filter(x=>'lat' in x)});
+const clean=d=>({v:1,
+ courses:(Array.isArray(d?.courses)?d.courses:[]).map(c=>({id:str(c.id,30)||uid(),name:str(c.name)||'Campo',demo:!!c.demo,osm:!!c.osm,holes:(c.holes||[]).slice(0,18).map(cleanH)})).filter(c=>c.holes.length),
+ rounds:(Array.isArray(d?.rounds)?d.rounds:[]).map(r=>({id:str(r.id,30)||uid(),cid:str(r.cid,30),name:str(r.name),date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:today(),hcp:int(r.hcp,-10,72)??0,link:okLink(r.link),mk:str(r.mk,40),done:!!r.done,demo:!!r.demo,holes:(r.holes||[]).slice(0,18).map(cleanH),sc:(r.holes||[]).slice(0,18).map((_,i)=>cleanS(r.sc?.[i]))})).filter(r=>r.holes.length),
+ clubs:(Array.isArray(d?.clubs)&&d.clubs.length?d.clubs:CLUBS).map(c=>str(c,20)),
+ cur:str(d?.cur,30),hole:int(d?.hole,0,17)||0,club:str(d?.club,20)});
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function okLink(s){const m=String(s??'').match(/https:\/\/[^\s<>"']+/);if(!m)return'';try{return new URL(m[0]).href}catch{return''}}
+const isNC=l=>{try{return /(^|\.)nextcaddy\.com$/.test(new URL(l).hostname)}catch{return false}};
+let S,persist=true;
+try{S=clean(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{S=clean({});try{localStorage.getItem(KEY)}catch{persist=false}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{persist=false}};
+let tab='play',view=null,armed=null,pos=null,gpsMsg='GPS apagado',watch=null,shared='',tt;
+const toast=m=>{$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',5000)};
+
+/* cálculo */
+function received(r,i){const n=r.holes.length,h=r.hcp;const key=x=>(r.holes[x].si??99)*100+x;
+ const rank=r.holes.filter((_,x)=>key(x)<key(i)).length+1;
+ if(h>=0)return Math.floor(h/n)+(rank<=h%n?1:0);return -Math.floor(-h/n)-(rank>n-(-h%n)?1:0)}
+const points=(r,i,v=r.sc[i].g)=>v==null?null:v==='X'?0:Math.max(0,r.holes[i].par+2+received(r,i)-v);
+const adj=(r,i)=>{const g=r.sc[i].g,max=r.holes[i].par+2+received(r,i);return g==null?null:g==='X'?max:g};
+const gir=(r,i)=>{const s=r.sc[i];return s.g==null||s.g!=='X'&&s.p==null?null:s.g!=='X'&&s.g-s.p<=r.holes[i].par-2};
+const sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:null;
+const median=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const tot=r=>sum(r.holes.map((_,i)=>points(r,i)||0));
+const played=r=>r.sc.filter(s=>s.g!=null).length;
+function dist(a,b){const R=6371008,q=Math.PI/180,dA=(b.lat-a.lat)*q,dO=(b.lon-a.lon)*q,x=Math.sin(dA/2)**2+Math.cos(a.lat*q)*Math.cos(b.lat*q)*Math.sin(dO/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+const legs=s=>s.shots.slice(0,-1).map((x,i)=>({club:x.club,d:dist(x,s.shots[i+1])})).filter(x=>x.club!=='GREEN');
+const nf=(v,d=0)=>v==null?'–':v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d});
+const cur=()=>S.rounds.find(r=>r.id===S.cur&&!r.done);
+const fdate=d=>d.split('-').reverse().join('/');
+
+/* GPS */
+let lock;
+function gpsOn(){
+ if(!navigator.geolocation){gpsMsg='Este navegador no ofrece GPS';return paintGps()}
+ if(watch!=null)navigator.geolocation.clearWatch(watch);
+ gpsMsg='Buscando satélites…';paintGps();
+ watch=navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};gpsMsg='';paintGps()},
+  e=>{pos=null;gpsMsg=e.code===1?'Sin permiso de ubicación. En la versión de prueba el GPS no funciona: hace falta la app instalada.':'Sin señal GPS por ahora';paintGps()},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+ navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{})}
+function gpsOff(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;pos=null;gpsMsg='GPS apagado';lock?.release?.().catch(()=>{});lock=null;paintGps()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&watch!=null)navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{})});
+function fix(){if(!pos||Date.now()-pos.t>20000){toast('No tengo una posición reciente. Activa el GPS y espera unos segundos.');return null}
+ if(pos.acc>25){toast('Precisión de ±'+Math.round(pos.acc)+' m: espera a que mejore.');return null}return{lat:pos.lat,lon:pos.lon}}
+function paintGps(){const r=cur();if(!r||!$('#df'))return;const h=r.holes[S.hole];
+ for(const[k,id]of[['f','df'],['c','dc'],['b','db']])$('#'+id).textContent=h[k]&&pos?Math.round(dist(pos,h[k])):h[k]?'···':'–';
+ const l=r.sc[S.hole].shots.at(-1);
+ $('#gpsm').textContent=pos?'Precisión ±'+Math.round(pos.acc)+' m'+(l&&l.club!=='GREEN'?' · '+Math.round(dist(pos,l))+' m desde tu último golpe':''):gpsMsg}
+
+/* vistas */
+const btn=(a,t,c='',x='')=>`<button class="${c}" data-a="${a}" ${x}>${t}</button>`;
+const danger=(a,t,x='')=>btn(a,armed===a+x?'Pulsa otra vez para confirmar':t,'del',`data-x="${esc(x)}"`);
+function render(){
+ $('#nav').innerHTML=[['play','Jugar'],['stats','Estadísticas'],['courses','Campos'],['set','Ajustes']].map(([k,t])=>`<button data-a="tab" data-x="${k}" ${tab===k?'aria-current="page"':''}>${t}</button>`).join('');
+ app.innerHTML=({play:vPlay,stats:vStats,courses:vCourses,set:vSet})[tab]();paintGps()}
+function vPlay(){
+ const r=cur();if(view?.round)return vRound(S.rounds.find(x=>x.id===view.round));
+ if(!r)return vNew();if(view==='card')return vCard(r);
+ const i=S.hole=Math.min(S.hole,r.holes.length-1),h=r.holes[i],s=r.sc[i],rec=received(r,i),p=points(r,i);
+ const st=(k,t,v)=>`<div class="step"><span>${t}</span>${btn('dec','−','',`data-x="${k}" aria-label="Restar ${t}"`)}<b>${v??'–'}</b>${btn('inc','+','',`data-x="${k}" aria-label="Sumar ${t}"`)}</div>`;
+ const lg=legs(s),hasGreen=h.f||h.c||h.b;
+ return `<section class="hero"><div class="top">${btn('prev','‹','','aria-label="Hoyo anterior"')}<div><h1>Hoyo ${i+1}</h1><div class="sub">Par ${h.par} · Hcp ${h.si??'–'}${h.len?' · '+h.len+' m':''} · ${rec>0?'recibes '+rec:rec<0?'das '+-rec:'sin punto'}</div></div>${btn('next','›','','aria-label="Hoyo siguiente"')}</div>
+ <svg viewBox="0 0 440 236" role="img" aria-label="Distancias a entrada, centro y fondo de green"><path d="M150 236Q170 190 190 172H250Q272 192 296 236Z" fill="#2f8f5b"/><path d="M96 118C88 62 158 22 226 20C304 18 356 58 346 116C338 168 286 190 218 188C150 187 104 166 96 118Z" fill="#2f8f5b"/><path d="M116 114C112 68 166 38 226 36C292 34 334 66 328 112C322 154 280 172 220 171C160 170 121 154 116 114Z" fill="#7fd08c"/><path d="M36 150c4-26 44-32 56-10s-6 44-28 42-31-14-28-32Z" fill="#f1dfae"/><path d="M364 82c14-16 40-6 40 16s-26 32-38 20-12-24-2-36Z" fill="#f1dfae"/><path d="M306 106V34" stroke="#fff" stroke-width="3"/><path d="M306 34l34 11-34 12Z" fill="#ffd43b"/><g fill="#08301f" text-anchor="middle" font-family="system-ui,Roboto,sans-serif"><text id="db" x="212" y="70" font-size="26" font-weight="700">–</text><text id="dc" x="212" y="122" font-size="50" font-weight="800">–</text><text id="df" x="212" y="159" font-size="26" font-weight="700">–</text></g><g fill="#fff" font-size="15" font-family="system-ui,Roboto,sans-serif"><text x="22" y="62">Fondo</text><text x="22" y="108">Centro</text><text x="222" y="222" text-anchor="middle">Entrada</text></g></svg>
+ <p class="gps"><span id="gpsm"></span></p></section>
+ <div class="row">${watch==null?btn('gps','Activar GPS','pri'):btn('gpsoff','Apagar GPS')}${r.link?`<a class="btn" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Abrir NextCaddy</a>`:btn('link','Añadir enlace NextCaddy')}</div>
+ ${st('g','Golpes',s.g==='X'?'Raya':s.g)}${st('p','Putts',s.p)}${st('pen','Penalidad',s.pen)}${r.mk?st('m',esc(r.mk),s.m==='X'?'Raya':s.m):''}
+ <div class="pts"><span>${p==null?'Hoyo sin anotar':p+(p===1?' punto':' puntos')}</span><span>Total ${tot(r)}</span></div>
+ ${h.par>3?`<h3>Salida</h3><div class="seg">${[['L','Izquierda'],['C','Calle'],['R','Derecha']].map(([k,t])=>btn('fw',t,'',`data-x="${k}" aria-pressed="${s.fw===k}"`)).join('')}</div>`:''}
+ <div class="row">${btn('x',s.g==='X'?'Quitar raya':'Levantar bola (raya)')}${r.mk?btn('mx',s.m==='X'?'Quitar raya a '+esc(r.mk):'Raya a '+esc(r.mk)):''}</div>
+ <h2>Metros por palo</h2><p class="mut">Pulsa el botón junto a la bola antes de cada golpe, y «Bola en green» al llegar.</p>
+ <label>Palo<select id="club">${S.clubs.map(c=>`<option ${c===S.club?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+ <div class="row">${btn('shot','Golpe desde aquí','pri')}${btn('green','Bola en green')}</div>
+ ${s.shots.length?`<p>${lg.map(x=>esc(x.club)+' '+Math.round(x.d)+' m').join(' · ')||'1 golpe marcado'}</p>${btn('undo','Deshacer última marca')}`:''}
+ <details ${hasGreen?'':'open'}><summary>Marcar este green con el GPS</summary><p class="mut">Ponte en cada punto y pulsa. Queda guardado en el campo para siempre.</p><div class="row">${[['f','Entrada'],['c','Centro'],['b','Fondo']].map(([k,t])=>btn('mark',t+(h[k]?' (marcado)':''),'',`data-x="${k}"`)).join('')}</div></details>
+ <div class="row" style="margin-top:20px">${btn('card','Ver tarjeta')}${btn('next','Hoyo siguiente','pri')}</div>`}
+function table(r,nav){const n=r.holes.length,half=[];for(let a=0;a<n;a+=9)half.push([a,Math.min(n,a+9)]);
+ return half.map(([a,b])=>{const ix=[...Array(b-a)].map((_,k)=>a+k),T=f=>{const v=ix.map(f);return v.map(x=>`<td>${x??''}</td>`).join('')+`<td><b>${v.includes('/')?'':sum(v.map(x=>+x||0))||''}</b></td>`};const g=k=>i=>r.sc[i][k]==='X'?'/':r.sc[i][k];
+ return `<div class="scroll"><table class="card"><tr><th>Hoyo</th>${ix.map(i=>`<th>${nav?btn('go',i+1,'',`data-x="${i}" aria-label="Ir al hoyo ${i+1}"`):i+1}</th>`).join('')}<th>Σ</th></tr><tr><th>Par</th>${T(i=>r.holes[i].par)}</tr><tr><th>Golpes</th>${T(g('g'))}</tr><tr><th>Puntos</th>${T(i=>points(r,i))}</tr><tr><th>Putts</th>${T(g('p'))}</tr>${r.mk?`<tr><th>${esc(r.mk)}</th>${T(g('m'))}</tr>`:''}</table></div>`}).join('')}
+function vCard(r){const miss=r.sc.map((s,i)=>s.g==null?i+1:0).filter(Boolean);
+ return `<h1>${esc(r.name)}</h1><p>${fdate(r.date)} · hándicap de juego ${r.hcp} · <b>${tot(r)} puntos</b></p>${table(r,true)}${miss.length?`<p>Faltan los hoyos ${miss.join(', ')}.</p>`:''}
+ <label>Enlace de tu tarjeta NextCaddy<input id="rlink" type="url" value="${esc(r.link)}" placeholder="https://www.nextcaddy.com/…"></label>
+ ${r.link?`<p><a class="btn" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Abrir NextCaddy</a></p><p class="mut">Tus golpes no se envían solos: cópialos en NextCaddy, que es la tarjeta oficial.</p>`:''}
+ <div class="row">${btn('back','Volver al hoyo')}${btn('finish','Terminar vuelta','pri')}</div>${danger('delround','Borrar esta vuelta',r.id)}`}
+function vRound(r){if(!r){view=null;return vPlay()}return `<h1>${esc(r.name)}</h1><p>${fdate(r.date)} · hándicap de juego ${r.hcp} · <b>${tot(r)} puntos</b></p>${table(r)}<div class="row">${btn('closeround','Volver')}${btn('reopen','Corregir',' ',`data-x="${esc(r.id)}"`)}</div>${danger('delround','Borrar esta vuelta',r.id)}`}
+function vNew(){
+ if(!S.courses.length)return `<h1>Tu tarjeta, tus distancias y tus estadísticas</h1><p>Crea tu campo una vez con los pares y hándicaps de la tarjeta. Después anotas cada vuelta aquí y abres NextCaddy con un toque.</p><div class="row">${btn('newcourse','Crear mi campo','pri')}${btn('demo','Probar con datos de ejemplo')}</div><p class="mut">Guarda una copia en Ajustes de vez en cuando: los datos solo están en este móvil.</p>`;
+ const done=S.rounds.filter(r=>r.done).sort((a,b)=>b.date.localeCompare(a.date)),last=done[0];
+ return `<h1>Nueva vuelta</h1><label>Campo<select id="nc">${S.courses.map(c=>`<option value="${esc(c.id)}" ${last?.cid===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+ <label>Hándicap de juego<input id="nh" type="number" inputmode="numeric" min="-10" max="72" value="${last?last.hcp:''}" placeholder="El que te da NextCaddy o el club"></label>
+ <label>Jugador al que marcas (opcional)<input id="nm" maxlength="40"></label>
+ <label>Enlace de NextCaddy (opcional)<input id="nl" type="url" value="${esc(shared)}" placeholder="Pega el enlace del SMS"></label>
+ ${btn('start','Empezar','pri')}${done.length?`<h2>Vueltas anteriores</h2>${done.map(r=>`<div class="item"><span><b>${esc(r.name)}</b>${r.demo?' (ejemplo)':''}<br><span class="mut">${fdate(r.date)}</span></span>${btn('openround',tot(r)+' puntos','',`data-x="${esc(r.id)}"`)}</div>`).join('')}`:''}`}
+let fc='',fn='10';
+function stats(rs){const H=[];rs.forEach(r=>r.sc.forEach((s,i)=>{if(s.g!=null)H.push({r,i,s,par:r.holes[i].par,a:adj(r,i),gir:gir(r,i)})}));
+ const pc=(a,f)=>a.length?100*a.filter(f).length/a.length:null,G=H.filter(x=>x.gir!=null),P=H.filter(x=>x.s.p!=null),F=H.filter(x=>x.par>3&&x.s.fw),M=G.filter(x=>!x.gir);
+ const cl={};rs.forEach(r=>r.sc.forEach(s=>legs(s).forEach(l=>(cl[l.club]??=[]).push(l.d))));
+ return{n:H.length,pts:H.length?18*sum(H.map(x=>points(x.r,x.i)))/H.length:null,gir:pc(G,x=>x.gir),putts:P.length?18*mean(P.map(x=>x.s.p)):null,p3:pc(P,x=>x.s.p>=3),fw:pc(F,x=>x.s.fw==='C'),L:pc(F,x=>x.s.fw==='L'),R:pc(F,x=>x.s.fw==='R'),scr:pc(M,x=>x.s.g!=='X'&&x.s.g<=x.par),pen:H.length?18*sum(H.map(x=>x.s.pen))/H.length:null,dbl:pc(H,x=>x.a>=x.par+2),par:[3,4,5].map(p=>[p,mean(H.filter(x=>x.par===p).map(x=>x.a))]),clubs:Object.entries(cl).map(([c,d])=>[c,median(d),d.length]).sort((a,b)=>b[1]-a[1])}}
+function vStats(){let all=S.rounds.filter(r=>r.done&&played(r)).sort((a,b)=>b.date.localeCompare(a.date));
+ if(!all.length)return `<h1>Estadísticas</h1><p>Aquí verás tus puntos, greens, putts, calles y metros por palo en cuanto termines la primera vuelta.</p>${S.courses.length?'':btn('demo','Probar con datos de ejemplo')}`;
+ const names=[...new Map(all.map(r=>[r.cid,r.name]))];if(fc)all=all.filter(r=>r.cid===fc);const rs=fn==='0'?all:all.slice(0,+fn),s=stats(rs),mx=Math.max(1,...s.clubs.map(c=>c[1])),pct=v=>v==null?'–':nf(v)+' %';
+ const pb=r=>18*tot(r)/played(r),mp=Math.max(36,...rs.map(pb));
+ const bar=(t,v,m,l)=>`<div class="bar"><span>${t}</span><i style="width:${v==null?0:Math.max(2,Math.min(100,100*v/m))}%"></i><span>${l}</span></div>`;
+ return `<h1>${s.pts==null?'Estadísticas':nf(s.pts,1)+' puntos de media por 18 hoyos'}</h1>${rs.some(r=>r.demo)?'<p class="mut">Incluye vueltas de ejemplo. Puedes borrarlas en Ajustes.</p>':''}
+ <div class="row"><label>Vueltas<select id="fn">${[['5','Últimas 5'],['10','Últimas 10'],['0','Todas']].map(([v,t])=>`<option value="${v}" ${fn===v?'selected':''}>${t}</option>`).join('')}</select></label><label>Campo<select id="fc"><option value="">Todos</option>${names.map(([v,t])=>`<option value="${esc(v)}" ${fc===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label></div>
+ <h2>Evolución</h2>${[...rs].reverse().map(r=>bar(fdate(r.date).replace(/\d\d(\d\d)$/,'$1'),pb(r),mp,nf(pb(r))+' p')).join('')}
+ <div class="kpi">${[[pct(s.gir),'greens en regulación'],[nf(s.putts,1),'putts por 18 hoyos'],[pct(s.p3),'hoyos con 3 putts o más'],[pct(s.scr),'par o mejor sin coger green'],[nf(s.pen,1),'penalidades por 18 hoyos'],[pct(s.dbl),'doble bogey o peor']].map(([v,t])=>`<div><b>${v}</b>${t}</div>`).join('')}</div>
+ <h2>Salidas en pares 4 y 5</h2>${bar('Izquierda',s.L,100,pct(s.L))}${bar('Calle',s.fw,100,pct(s.fw))}${bar('Derecha',s.R,100,pct(s.R))}
+ <h2>Media por tipo de hoyo</h2>${s.par.map(([p,v])=>bar('Par '+p,v,9,nf(v,2))).join('')}<p class="mut">Las rayas cuentan como doble bogey neto.</p>
+ <h2>Metros por palo</h2>${s.clubs.length?s.clubs.map(([c,d,n])=>bar(esc(c),d,mx,nf(d)+' m')).join('')+'<p class="mut">Mediana en línea recta entre marcas, incluidos los golpes fallados.</p>':'<p>Marca tus golpes con el GPS durante la vuelta para ver esta parte.</p>'}`}
+function vCourses(){const c=S.courses.find(x=>x.id===view?.course);
+ if(!c)return `<h1>Campos</h1>${S.courses.map(c=>`<div class="item"><span><b>${esc(c.name)}</b><br><span class="mut">Par ${sum(c.holes.map(h=>h.par))} · ${c.holes.filter(h=>h.c||h.f||h.b).length} de ${c.holes.length} greens con GPS</span></span>${btn('editcourse','Editar','',`data-x="${esc(c.id)}"`)}</div>`).join('')||'<p>Aún no tienes ningún campo.</p>'}<div class="row" style="margin-top:18px">${btn('newcourse','Campo de 18 hoyos','pri')}${btn('newcourse','Campo de 9 hoyos','','data-x="9"')}</div>`;
+ const n=c.holes.length,si=c.holes.map(h=>h.si),bad=si.every(x=>x==null)?'Faltan los hándicaps de los hoyos: sin ellos los puntos se reparten por orden.':si.includes(null)||new Set(si).size<n?'Hay hándicaps vacíos o repetidos. Revísalos con la tarjeta.':'';
+ return `<h1>${esc(c.name)}</h1><label>Nombre<input id="cname" value="${esc(c.name)}" maxlength="80"></label>
+ <h2>Buscar los greens en OpenStreetMap</h2><p class="mut">Necesita conexión. Rellena los greens que falten, con el nombre o la posición del campo. No todos están dibujados.</p><div class="row">${btn('osmname','Buscar por nombre')}${btn('osmpos','Buscar donde estoy')}</div>${c.osm?'<p class="mut">Datos de campo © colaboradores de OpenStreetMap (ODbL).</p>':''}
+ <h2>Tarjeta del campo</h2><p id="siw" class="mut">${bad}</p><table class="edit"><tr><th></th><th>Par</th><th>Hcp</th><th>Metros</th><th>GPS</th></tr>${c.holes.map((h,i)=>`<tr><td>${i+1}</td>${[['par',h.par],['si',h.si],['len',h.len]].map(([k,v])=>`<td><input type="number" inputmode="numeric" data-h="${i}" data-k="${k}" id="h${i}${k}" aria-label="Hoyo ${i+1} ${k==='si'?'hándicap':k==='len'?'metros':'par'}" value="${v??''}"></td>`).join('')}<td>${h.c||h.f||h.b?'Sí':'–'}</td></tr>`).join('')}</table>
+ <div class="row" style="margin-top:18px">${btn('closecourse','Listo','pri')}</div>${danger('delcourse','Borrar campo',c.id)}`}
+function vSet(){return `<h1>Ajustes</h1>${persist?'':'<p class="del">Este navegador no permite guardar datos. Haz una copia antes de cerrar.</p>'}
+ <h2>Mis palos</h2><label>Separados por comas<input id="clubs" value="${esc(S.clubs.join(', '))}"></label>
+ <h2>Copia de seguridad</h2><p>Los datos solo están en este móvil. Copia el texto y guárdalo en una nota o un correo.</p><div class="row">${btn('copy','Copiar todo','pri')}${btn('csv','Copiar vueltas en CSV')}</div>
+ <label>Restaurar una copia<input id="paste" placeholder="Pega aquí el texto de la copia"></label>${danger('restore','Sustituir mis datos por la copia')}
+ ${S.courses.some(c=>c.demo)?`<h2>Datos de ejemplo</h2>${btn('undemo','Borrar los datos de ejemplo')}`:''}
+ <h2>En competición</h2><p class="mut">Consulta la regla local antes de medir distancias. La app no mide desnivel ni viento. NextCaddy sigue siendo la tarjeta oficial.</p>`}
+
+/* OpenStreetMap */
+function osmHoles(els){const lines=els.filter(e=>e.tags?.golf==='hole'&&e.geometry?.length>1),greens=els.filter(e=>e.tags?.golf==='green'&&e.geometry?.length>2),out={};let dup=0;
+ for(const l of lines){const n=int(l.tags.ref,1,18);if(!n)continue;if(out[n]){dup++;continue}const g=l.geometry,end=g.at(-1),from=g.at(-2);let best=null,bd=60;
+  for(const w of greens){const q=w.geometry.slice(0,-1),c={lat:mean(q.map(p=>p.lat)),lon:mean(q.map(p=>p.lon))},d=dist(c,end);if(d<bd){bd=d;best={c,q}}}
+  const o={par:int(l.tags.par,3,6),si:int(l.tags.handicap,1,18),len:Math.round(sum(g.slice(1).map((p,i)=>dist(g[i],p)))),c:best?best.c:pt(end)};
+  if(best){const kx=Math.cos(end.lat*Math.PI/180),dx=(best.c.lon-from.lon)*kx,dy=best.c.lat-from.lat,pr=p=>(p.lon-from.lon)*kx*dx+(p.lat-from.lat)*dy,s=[...best.q].sort((a,b)=>pr(a)-pr(b));o.f=pt(s[0]);o.b=pt(s.at(-1))}
+  out[n]=o}return{out,dup}}
+async function osm(c,at){try{toast('Buscando en OpenStreetMap…');
+ if(!at){const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(c.name))).json();if(!j[0])return toast('No encuentro ese nombre. Prueba con el nombre oficial y la localidad.');at={lat:+j[0].lat,lon:+j[0].lon}}
+ const a=`(around:2000,${at.lat},${at.lon})`,q=`[out:json][timeout:25];(way${a}[golf=hole];way${a}[golf=green];);out geom;`;
+ const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:q})});if(!res.ok)throw 0;
+ const{out,dup}=osmHoles((await res.json()).elements||[]);let k=0;
+ c.holes.forEach((h,i)=>{const o=out[i+1];if(!o)return;if(!h.f&&!h.c&&!h.b){h.f=o.f||null;h.c=o.c;h.b=o.b||null;k++}if(!h.u){h.par=o.par||h.par;h.si=o.si??h.si;h.len=o.len||h.len}});
+ if(k)c.osm=true;save();render();toast(k?`${k} greens añadidos.${dup?' Hay varios recorridos con los mismos números: compruébalos.':' Compruébalos en el campo.'}`:Object.keys(out).length?'No había greens nuevos que añadir.':'Este campo no tiene los hoyos numerados en OpenStreetMap. Márcalos andando.')
+ }catch{toast('No he podido conectar con OpenStreetMap. En la versión de prueba está bloqueado.')}}
+
+/* ejemplo */
+function demo(){let z=7;const rnd=()=>(z=z*16807%2147483647)/2147483647,par=[4,5,3,4,4,3,5,4,4,4,3,4,5,4,4,3,4,5],si=[9,3,17,5,1,15,7,11,13,10,18,2,6,12,4,16,8,14];
+ const c={id:uid(),name:'Campo de ejemplo',demo:true,holes:par.map((p,i)=>({par:p,si:si[i],len:{3:145,4:340,5:470}[p]+Math.round(rnd()*40)}))};S.courses.push(cleanC(c));
+ for(let k=0;k<6;k++){const d=new Date();d.setDate(d.getDate()-7*(6-k));const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  S.rounds.push(clean({rounds:[{id:uid(),cid:c.id,name:c.name,date:ds,hcp:26,done:true,demo:true,holes:c.holes,sc:par.map(p=>{const pu=rnd()<.2?1:rnd()<.75?2:3,pen=rnd()<.12?1:0,g=p-2+pu+pen+(rnd()<.2?0:rnd()<.65?1:2);const lat=37,m=111195;let y=0;const shots=p>3?[['Driver',185],['H7',118],['PW',78]].map(([club,d])=>{const o={club,lat:lat+y/m,lon:-7};y+=d+rnd()*24-12;return o}).concat({club:'GREEN',lat:lat+y/m,lon:-7}):[];return{g,p:pu,pen,fw:p>3?(rnd()<.45?'C':rnd()<.4?'L':'R'):null,shots}})}]}).rounds[0])}
+ const r={...S.rounds.at(-1),id:uid(),date:today(),done:false,link:'',mk:'Compañero'};r.sc=r.sc.map((s,i)=>i<4?{...s,m:s.g+(i%2)}:blankS());S.rounds.push(r);S.cur=r.id;S.hole=4;save();tab='play';render()}
+const cleanC=c=>clean({courses:[c]}).courses[0];
+
+/* acciones */
+const A={
+ tab(x){tab=x;view=null;scrollTo(0,0)},demo(){demo()},
+ prev(){const n=cur().holes.length;S.hole=(S.hole+n-1)%n;scrollTo(0,0)},next(){const r=cur();if(S.hole===r.holes.length-1){view='card'}else S.hole++;scrollTo(0,0)},
+ go(x){S.hole=+x;view=null},card(){view='card';scrollTo(0,0)},link(){view='card'},back(){view=null},
+ inc(k){step(k,1)},dec(k){step(k,-1)},
+ x(){const s=cur().sc[S.hole];s.g=s.g==='X'?null:'X'},mx(){const s=cur().sc[S.hole];s.m=s.m==='X'?null:'X'},
+ fw(k){const s=cur().sc[S.hole];s.fw=s.fw===k?null:k},gps(){gpsOn()},gpsoff(){gpsOff()},
+ shot(){const p=fix();if(!p)return;const s=cur().sc[S.hole];if(s.shots.at(-1)?.club==='GREEN')s.shots.pop();S.club=$('#club').value;s.shots.push({club:S.club,...p});toast('Golpe con '+S.club+' marcado')},
+ green(){const s=cur().sc[S.hole];if(!s.shots.length)return toast('Marca antes algún golpe');if(s.shots.at(-1).club==='GREEN')return;const p=fix();if(!p)return;s.shots.push({club:'GREEN',...p});if(s.g==null){s.p??=2;s.g=s.shots.length-1+s.pen+s.p;toast('He puesto '+s.g+' golpes contando '+s.p+' putts. Corrígelo si hace falta.')}},
+ undo(){cur().sc[S.hole].shots.pop()},
+ mark(k){const p=fix();if(!p)return;const r=cur();r.holes[S.hole][k]=p;const c=S.courses.find(c=>c.id===r.cid);if(c?.holes[S.hole])c.holes[S.hole][k]={...p};toast('Punto guardado')},
+ start(){const c=S.courses.find(c=>c.id===$('#nc').value),h=int($('#nh').value,-10,72),raw=$('#nl').value.trim(),l=okLink(raw);if(h==null)return toast('Escribe tu hándicap de juego');if(raw&&!l)return toast('El enlace debe empezar por https://');
+  if(l&&!isNC(l))toast('Ojo: ese enlace no es de nextcaddy.com');const r={id:uid(),cid:c.id,name:c.name,date:today(),hcp:h,link:l,mk:$('#nm').value.trim().slice(0,40),done:false,demo:c.demo,holes:structuredClone(c.holes),sc:c.holes.map(blankS)};S.rounds.push(r);S.cur=r.id;S.hole=0;shared='';scrollTo(0,0)},
+ finish(){const r=cur();if(!played(r))return toast('Anota al menos un hoyo');r.done=true;r.link='';S.cur='';view={round:r.id};gpsOff();scrollTo(0,0)},
+ openround(x){view={round:x};scrollTo(0,0)},closeround(){view=null},reopen(x){if(cur())return toast('Termina antes la vuelta en curso');S.rounds.find(r=>r.id===x).done=false;S.cur=x;S.hole=0;view='card'},
+ delround(x){S.rounds=S.rounds.filter(r=>r.id!==x);if(S.cur===x)S.cur='';view=null},
+ newcourse(x){const c={id:uid(),name:'Mi campo',demo:false,osm:false,holes:[...Array(x==='9'?9:18)].map(()=>cleanH({}))};S.courses.push(c);tab='courses';view={course:c.id};scrollTo(0,0)},
+ editcourse(x){view={course:x};scrollTo(0,0)},closecourse(){view=null;if(!cur())tab='play'},delcourse(x){S.courses=S.courses.filter(c=>c.id!==x);view=null},
+ osmname(){osm(S.courses.find(c=>c.id===view.course))},
+ osmpos(){const c=S.courses.find(c=>c.id===view.course);if(!navigator.geolocation)return toast('Este navegador no ofrece GPS');navigator.geolocation.getCurrentPosition(p=>osm(c,{lat:p.coords.latitude,lon:p.coords.longitude}),()=>toast('No puedo leer tu posición aquí'),{enableHighAccuracy:true,timeout:15000})},
+ copy(){copy(JSON.stringify(S))},
+ csv(){const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};copy([['fecha','campo','hoyo','par','hcp_hoyo','golpes','putts','salida','penalidad','puntos'],...S.rounds.filter(r=>r.done).flatMap(r=>r.holes.map((h,i)=>[r.date,r.name,i+1,h.par,h.si,r.sc[i].g,r.sc[i].p,r.sc[i].fw,r.sc[i].pen,points(r,i)]))].map(a=>a.map(q).join(';')).join('\n'))},
+ restore(){let d;try{d=JSON.parse($('#paste').value||pasted)}catch{return toast('Ese texto no es una copia válida')}if(!Array.isArray(d?.courses)||!Array.isArray(d?.rounds))return toast('Ese texto no es una copia válida');S=clean(d);pasted='';toast('Copia restaurada')},
+ undemo(){S.rounds=S.rounds.filter(r=>!r.demo);S.courses=S.courses.filter(c=>!c.demo);if(!cur())S.cur=''}};
+let pasted='';
+const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast('El navegador no ha dejado copiar'));
+function step(k,d){const r=cur(),s=r.sc[S.hole],par=r.holes[S.hole].par,def={g:par,p:2,pen:0,m:par}[k],lo={g:1,p:0,pen:0,m:1}[k];
+ if((s[k]==null||s[k]==='X')){s[k]=k==='pen'?Math.max(0,d):def}else s[k]=Math.max(lo,Math.min(k==='p'||k==='pen'?12:25,s[k]+d));
+ if(typeof s.g==='number'&&s.p!=null&&s.p>=s.g)s.p=s.g-1}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,x=b.dataset.x;
+ if(b.classList.contains('del')&&armed!==a+x){armed=a+x;if(a==='restore')pasted=$('#paste').value;b.textContent='Pulsa otra vez para confirmar';return}
+ const was=armed;armed=null;const id=[a,x];A[a](x);save();const y=scrollY;render();if(!['tab','next','prev','card','start','finish'].includes(a))scrollTo(0,y);
+ [...document.querySelectorAll('[data-a="'+a+'"]')].find(n=>n.dataset.x===x)?.focus({preventScroll:true})});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.h){const c=S.courses.find(c=>c.id===view.course),h=c.holes[t.dataset.h],k=t.dataset.k,v=int(t.value,...{par:[3,6],si:[1,18],len:[30,700]}[k]);if(k!=='par'||v)h[k]=v;h.u=true;
+  const r=S.rounds.find(r=>r.id===S.cur&&r.cid===c.id&&!r.done);if(r)Object.assign(r.holes[t.dataset.h],{par:h.par,si:h.si,len:h.len});
+  const s=c.holes.map(h=>h.si);$('#siw').textContent=s.includes(null)||new Set(s).size<s.length?'Hay hándicaps vacíos o repetidos. Revísalos con la tarjeta.':''}
+ else if(t.id==='cname')S.courses.find(c=>c.id===view.course).name=t.value.trim()||'Mi campo';
+ else if(t.id==='clubs')S.clubs=t.value.split(',').map(x=>x.trim().slice(0,20)).filter(Boolean).slice(0,20);
+ else return;if(!S.clubs.length)S.clubs=[...CLUBS];save()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='rlink'){const l=okLink(t.value);if(t.value&&!l)return toast('El enlace debe empezar por https://');cur().link=l;save();render();if(l&&!isNC(l))toast('Ojo: ese enlace no es de nextcaddy.com')}
+ if(t.id==='club'){S.club=t.value;save()}if(t.id==='fn'){fn=t.value;render()}if(t.id==='fc'){fc=t.value;render()}});
+/* enlace recibido desde «Compartir» */
+const qs=new URLSearchParams(location.search),sh=okLink(qs.get('url')||qs.get('text'));
+if(sh&&qs.has('compartir')){if(cur()){cur().link=sh;save();view='card'}else shared=sh;try{history.replaceState(null,'',location.pathname)}catch{}toast(isNC(sh)?'Enlace de NextCaddy recibido':'Ojo: ese enlace no es de nextcaddy.com')}
+render();
+if('serviceWorker'in navigator&&self===top&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
