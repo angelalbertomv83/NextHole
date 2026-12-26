@@ -9,7 +9,8 @@ Tarjeta de golf para el móvil: anota la vuelta, abre tu tarjeta de NextCaddy, m
 - **Tarjeta:** golpes, putts, salida, penalidades, raya y puntos Stableford con tu hándicap de juego. También los golpes del jugador al que marcas.
 - **NextCaddy:** guarda el enlace de tu tarjeta y lo abre durante la vuelta. No envía ni lee resultados.
 - **GPS:** metros a entrada, centro y fondo de green, y metros por palo si marcas cada golpe.
-- **Campos:** se crean a mano, con los greens marcados andando o importados de OpenStreetMap si están dibujados.
+- **Campos:** se añaden desde el catálogo de Andalucía, desde un archivo o a mano, con los greens importados de OpenStreetMap si están dibujados, o marcados andando.
+- **Barras oficiales:** pega la tabla de la ficha del club en la RFEG y la app calcula tu hándicap de campo con el valor de campo y el slope.
 - **Estadísticas:** evolución, greens en regulación, putts, calles, penalidades y media por tipo de hoyo.
 
 ## Archivos
@@ -45,4 +46,6 @@ Abre `http://localhost:8000`. No hay que compilar nada.
 
 Las vueltas y los campos se guardan solo en el navegador del móvil. Haz copias desde Ajustes. No subas al repositorio copias de tus datos ni enlaces de tu tarjeta.
 
-Los datos de campos importados son © colaboradores de OpenStreetMap, con licencia ODbL.
+El repositorio no incluye datos de las federaciones. El aviso legal de la RFEG permite el uso personal y privado de su contenido: no subas aquí barras copiadas de sus fichas sin autorización. El de la Federación Andaluza prohíbe extraer sus datos con herramientas automáticas, así que la app no lo hace.
+
+El catálogo y los greens importados son © colaboradores de OpenStreetMap, con licencia ODbL.
