@@ -10,6 +10,8 @@ Tarjeta de golf para el móvil: anota la vuelta, abre tu tarjeta de NextCaddy, m
 - **NextCaddy:** guarda el enlace de tu tarjeta y lo abre durante la vuelta. No envía ni lee resultados.
 - **GPS:** metros a entrada, centro y fondo de green, y metros por palo si marcas cada golpe.
 - **Campos:** se añaden desde el catálogo de Andalucía, desde un archivo o a mano, con los greens importados de OpenStreetMap si están dibujados, o marcados andando.
+- **Croquis:** dibujo real de cada hoyo con calles, greens, búnkeres, agua y tees, de OpenStreetMap. Al tocar un punto, mide hasta él y desde él al green.
+- **Salida:** se puede empezar por cualquier hoyo.
 - **Barras oficiales:** pega la tabla de la ficha del club en la RFEG y la app calcula tu hándicap de campo con el valor de campo y el slope.
 - **Estadísticas:** evolución, greens en regulación, putts, calles, penalidades y media por tipo de hoyo.
 
