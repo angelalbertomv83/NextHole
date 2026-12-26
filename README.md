@@ -11,6 +11,8 @@ Tarjeta de golf para el móvil: anota la vuelta, abre tu tarjeta de NextCaddy, m
 - **GPS:** metros a entrada, centro y fondo de green, y metros por palo si marcas cada golpe.
 - **Campos:** se añaden desde el catálogo de Andalucía, desde un archivo o a mano, con los greens importados de OpenStreetMap si están dibujados, o marcados andando.
 - **Croquis:** dibujo real de cada hoyo con calles, greens, búnkeres, agua y tees, de OpenStreetMap. Al tocar un punto, mide hasta él y desde él al green.
+- **Golpes:** botón «Golpe» con palo sugerido, aviso si falta un golpe y recuento automático de la tarjeta.
+- **Competición:** sin sugerencia de palo, por la Regla 4.3. Se activa a mano o al guardar un enlace de NextCaddy.
 - **Salida:** se puede empezar por cualquier hoyo.
 - **Barras oficiales:** pega la tabla de la ficha del club en la RFEG y la app calcula tu hándicap de campo con el valor de campo y el slope.
 - **Estadísticas:** evolución, greens en regulación, putts, calles, penalidades y media por tipo de hoyo.
@@ -40,7 +42,7 @@ Abre `http://localhost:8000`. No hay que compilar nada.
 
 ## Al cambiar el código
 
-- Sube el número de `CACHE` en `sw.js` en cada publicación. Si no, los móviles seguirán con la versión anterior.
+- Sube el número de `CACHE` en `sw.js` y el de `VER` en `index.html` en cada publicación. Si no, los móviles seguirán con la versión anterior.
 - Mantén la clave `golf-v1` del almacenamiento: guarda los datos de quien ya usa la app.
 - No automatices NextCaddy: sus condiciones prohíben el software que automatiza la interacción con su web.
 
